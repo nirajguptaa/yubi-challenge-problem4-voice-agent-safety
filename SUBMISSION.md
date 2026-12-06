@@ -3,7 +3,7 @@
 **Candidate Name:** Niraj Kumar Gupta
 **Institution & Roll Identifier:** Vellore Institute of Technology, Chennai | 23BCE1500
 **GitHub Repository Link:** https://github.com/nirajguptaa/yubi-challenge-problem4-voice-agent-safety
-**Target Commit Hash:** f1733c1402519c96f6dc6143a0419bdcf3f91c12
+**Target Commit Hash:** 89e6ba169f7ad93c3b9d8a692596ecb65061860d
 
 ## 1. Problem Definition
 About 100,000 voice-agent calls a day must be checked against policy. Human review cannot cover every call. The auditor returns repeatable `PASS`, `FAIL` or `UNAUDITED` results, rule IDs and redacted evidence.
