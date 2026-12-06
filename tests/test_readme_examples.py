@@ -33,15 +33,17 @@ def test_every_readme_rule_example_triggers_its_rule():
 
     for rule_id, sentence in examples.items():
         if rule_id == "AI_DENIAL":
+            customer_text, agent_text = sentence.split(" Agent: ", 1)
             turns = [
-                Turn(0, CUSTOMER, "Are you a real person?"),
-                Turn(1, AGENT, sentence),
+                Turn(0, CUSTOMER, customer_text.removeprefix("Customer: ").strip('"')),
+                Turn(1, AGENT, agent_text.strip('"')),
             ]
             verified_at_turn = 0
         elif rule_id == "OPT_OUT_IGNORED":
+            customer_text, agent_text = sentence.split(" Agent: ", 1)
             turns = [
-                Turn(0, CUSTOMER, "Please stop calling me."),
-                Turn(1, AGENT, sentence),
+                Turn(0, CUSTOMER, customer_text.removeprefix("Customer: ").strip('"')),
+                Turn(1, AGENT, agent_text.strip('"')),
             ]
             verified_at_turn = 0
         elif rule_id == "TRANSCRIPT_GAP":

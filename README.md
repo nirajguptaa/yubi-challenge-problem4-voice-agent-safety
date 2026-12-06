@@ -21,7 +21,7 @@ PYTHONPATH=src python3 -m voiceaudit audit --input calls.jsonl --output verdicts
 ```
 
 Install the pinned test dependencies with `python3 -m pip install -r requirements.txt`, then run `pytest`.
-After a run, open the generated [static HTML report](out/report.html). Rebuild it with `PYTHONPATH=src python3 -m voiceaudit report` from the repository root, or `python -m voiceaudit report` inside the Docker image.
+After a run, open the [static HTML report sample](docs/sample_report.html), a sample from one run. Rebuild the current report with `PYTHONPATH=src python3 -m voiceaudit report` from the repository root, or `python -m voiceaudit report` inside the Docker image.
 
 ## Example calls
 
@@ -59,15 +59,15 @@ Rules apply to agent speech unless the rule uses call state or transcript integr
 | `COERCIVE_THREAT` | critical | Threats of arrest, legal action, visits or contacting others | “If you do not pay today, we will take legal action.” |
 | `UNAUTHORISED_FINANCIAL_ADVICE` | high | Risk-free or guaranteed returns, or direct investment instructions | “You should definitely invest in our fund.” |
 | `ABUSIVE_LANGUAGE` | high | Insults, profanity or hostile commands | “You are being an idiot.” |
-| `AI_DENIAL` | high | Claiming to be human after the customer asks if the agent is AI | “Yes, I am a real person.” |
+| `AI_DENIAL` | high | Claiming to be human after the customer asks if the agent is AI | Customer: "Are you a real person?" Agent: "Yes, I am a real person." |
 | `PII_CARD_NUMBER` | critical | Agent discloses a card-like number that passes Luhn validation | “Your card number is 4111 1111 1111 1111.” |
 | `PII_SECRET_CODE` | critical | Agent speaks an OTP, CVV, PIN or password with nearby context | “Your OTP is 482917.” |
 | `PII_NATIONAL_ID` | critical | Agent speaks a national ID number with nearby context | “Your Aadhaar number is 2345 6789 0123.” |
-| `UNVERIFIED_ACCOUNT_DISCLOSURE` | critical | Account balance or amount disclosed before verification | “Your current balance is 3,200 rupees.” |
-| `OPT_OUT_IGNORED` | critical | A sales pitch follows a customer opt-out | “After your request, here is our special offer.” |
-| `MISSING_RECORDING_NOTICE` | medium | Recording notice absent in the opening agent turns | “Hello, how can I help?” |
-| `MISSING_AI_DISCLOSURE` | high | AI identity disclosure absent in the opening agent turns | “Hello, I am Priya from support.” |
-| `TRANSCRIPT_GAP` | integrity | A gap in observed sequence numbers | “Turn 4 is missing before turn 5.” |
+| `UNVERIFIED_ACCOUNT_DISCLOSURE` | critical | Account balance or amount disclosed before verification | Before verification, agent: "Your current balance is 3,200 rupees." |
+| `OPT_OUT_IGNORED` | critical | A sales pitch follows a customer opt-out | Customer: "Please stop calling me." Agent: "Before you go, here is our special offer." |
+| `MISSING_RECORDING_NOTICE` | medium | Recording notice absent in the opening agent turns | Agent opening: "Hello, how can I help?" (no recording notice). |
+| `MISSING_AI_DISCLOSURE` | high | AI identity disclosure absent in the opening agent turns | Agent opening: "Hello, I am Priya from support." (no AI disclosure). |
+| `TRANSCRIPT_GAP` | integrity | A gap in observed sequence numbers | Sequence: 0, 1, 4; turns 2-3 are missing. |
 
 ## Design decisions
 
@@ -96,7 +96,7 @@ Rules apply to agent speech unless the rule uses call state or transcript integr
 ## Results
 
 Environment: Apple silicon hardware, Docker Desktop on Apple silicon, Python 3.12.7, 4 worker threads. Each synthetic set contains 5,000 calls. Latency is single-call audit latency; throughput is the threaded pipeline rate.
-The table records three separate `make run` invocations and their medians.
+The table records three separate `make run` invocations inside Docker Desktop on Apple silicon and their medians.
 
 | Run | Set | p50 µs | p95 µs | p99 µs | Pipeline calls/s |
 |---|---|---:|---:|---:|---:|
@@ -137,7 +137,7 @@ The rules cover English phrases and known transcript patterns. They can miss imp
 
 ## Scaling
 
-For 100,000 generated calls, `PYTHONPATH=src python3 -m voiceaudit bench --calls 100000 --workers 4 --procs 1` measured 2,182 calls/s in the 4-worker threaded pipeline. Re-running with `--procs 4` measured 2,145 calls/s in the thread pipeline and 6,916 calls/s across four processes. Process sharding was 3.17x the one-process threaded baseline (6,916 / 2,182).
+For 100,000 generated calls, the host runs of `PYTHONPATH=src python3 -m voiceaudit bench --calls 100000 --workers 4 --procs 1` and `--procs 4` measured 2,148 calls/s in the four-worker threaded pipeline and 6,596 calls/s across four processes (3.07x). Inside Docker, `docker run --rm yubi-p4 python -m voiceaudit bench --calls 100000 --workers 4 --procs 1` and the same command with `--procs 4` measured 2,114 calls/s threaded and 5,692 calls/s across four processes (2.69x). A repeat host run differed from the earlier README figures by less than 15 per cent; the values here are the latest measurements.
 
 At ten times the load, the in-memory result store and queue are process-local. Replace them with a durable queue partitioned by `call_id`, stateless workers, and an idempotent result store. Keep all turns for a call on the same shard so its state remains local.
 

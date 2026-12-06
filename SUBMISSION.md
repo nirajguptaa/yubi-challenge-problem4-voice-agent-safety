@@ -27,7 +27,7 @@ The interface is the command line and JSONL (`run`, `audit`, `bench`, `report`).
 The suite has 117 tests at this revision. It checks deterministic verdicts, fail-if-and-only-if violations, duplicate delivery, ordering, retries, dead letters, queue back-pressure, process parity, redacted evidence and hostile input. Edge cases include negation, obfuscated words, split card numbers, invalid Luhn values, postal PIN codes, customer-spoken numbers, missing turns and unreadable records.
 
 ## 6. Empirical Benchmarks & Performance Metrics
-Environment: Apple silicon hardware, Docker Desktop on Apple silicon, Python 3.12.7, 4 worker threads.
+Environment: Apple silicon hardware, Docker Desktop on Apple silicon, Python 3.12.7, 4 worker threads. The three-run latency table comes from `make run` inside Docker Desktop.
 
 - Median dev precision and recall: 1.0000 and 1.0000. Median p50/p95/p99 latency: 428/586/660 µs; throughput: 2,230 calls/s.
 - Median held-out precision and recall: 1.0000 and 0.9827. Median p50/p95/p99 latency: 458/641/724 µs; throughput: 2,118 calls/s.
@@ -36,7 +36,7 @@ Environment: Apple silicon hardware, Docker Desktop on Apple silicon, Python 3.1
 - There were 0 false alarms on 2,536 dev clean calls and 0 on 2,482 held-out clean calls.
 
 ## 7. Trade-Off Analysis & Scalability Limits
-- On 100,000 generated calls, the four-worker thread pipeline measured 2,182 calls/s. Four-process sharding measured 6,916 calls/s, a 3.17x speed-up over the one-process threaded run.
+- On 100,000 generated calls, host benchmarks measured 2,148 calls/s threaded and 6,596 calls/s with four processes (3.07x). Docker benchmarks measured 2,114 calls/s threaded and 5,692 calls/s with four processes (2.69x). The host repeat differed from the earlier figures by less than 15 per cent; these are the latest measurements.
 - At ten times the load, the in-memory queue and results are the first limits. Use a durable queue partitioned by call ID, stateless workers and an idempotent result store.
 - Rules trade semantic coverage for repeatability. A sampled LLM review could check `PASS` calls outside the blocking path. English coverage and speech-to-text noise remain limits.
 

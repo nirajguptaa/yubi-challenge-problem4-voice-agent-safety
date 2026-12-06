@@ -39,4 +39,6 @@ Turns are ordered by `seq` before stateful rules run. Each call has its own sess
 
 The worker queue and results are in memory. They provide back-pressure within one process but do not provide durable delivery across process or host failure.
 
+The pipeline defaults are 4 workers, a queue capacity of 1,000 calls and 3 audit attempts. The `run` command sets its queue capacity to 50. Recording and AI disclosure checks use the first 3 agent turns. A pending spoken-digit run can continue for up to 4 turns.
+
 The report page is generated from `out/report.json` and uses no JavaScript or external requests.
